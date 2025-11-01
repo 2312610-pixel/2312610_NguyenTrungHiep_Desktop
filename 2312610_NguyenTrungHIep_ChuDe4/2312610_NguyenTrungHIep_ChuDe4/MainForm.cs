@@ -2,29 +2,23 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Data.SqlClient;
 
-namespace _2312610_NguyenTrungHIep_ChuDe4
+namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     public partial class MainForm : Form
     {
-        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
-
-
         public MainForm()
         {
             InitializeComponent();
         }
+        string conn = "server=TUNN\\ANHTUAN; database=Restaurant_Management; Integrated Security = True";
 
-        private void MainForm_Load(object sender, EventArgs e)
-        {
-            LoadBan();
-        }
         private void LoadBan()
         {
             using (SqlConnection connection = new SqlConnection(conn))
@@ -39,36 +33,14 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 dgvBan.DataSource = dt;
             }
         }
-        // Thêm bàn mới
 
-//                    foreach (DataGridViewRow row in dgvFood.SelectedRows)
-//            {
-//                if (row.Index == 0)
-//                {
-//                  MessageBox.Show("Vui lòng chọn món ăn để lưu!");
-//                    return;
-//                }
-//                int id = Convert.ToInt32(row.Cells[0].Value);
-//                if (id == 0)
-//                    {
-//                        ThemMoi();
-//    MessageBox.Show("Thêm món thành công!");
-//                    }
-//                    else
-//{
-//    CapNhat();
-//    MessageBox.Show("Cập nhật món thành công!");
-//}
-
-//            }
-
-
-        public void ThemBan(string name, int status, int capacity)
+        public void ThemBan(int id, string name, int status, int capacity)
         {
             using (SqlConnection connection = new SqlConnection(conn))
             {
                 SqlCommand cmd = new SqlCommand("Ban_Insert", connection);
                 cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@id", id);
                 cmd.Parameters.AddWithValue("@Name", name);
                 cmd.Parameters.AddWithValue("@Status", status);
                 cmd.Parameters.AddWithValue("@Capacity", capacity);
@@ -109,7 +81,53 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             }
         }
 
-        private void tsmiXoa_Click(object sender, EventArgs e)
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            LoadBan();
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            if (dgvBan.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Vui lòng chọn bàn để lưu!");
+                return;
+            }
+
+            DataGridViewRow row = dgvBan.SelectedRows[0];
+
+            // Lấy dữ liệu từ dòng được chọn
+            int maBan = Convert.ToInt32(row.Cells[0].Value);
+            string tenBan = row.Cells[1].Value?.ToString() ?? "";
+            int trangThai = Convert.ToInt32(row.Cells[2].Value);
+            int soGhe = Convert.ToInt32(row.Cells[3].Value);
+
+            // Kiểm tra dữ liệu đầu vào
+            if (string.IsNullOrWhiteSpace(tenBan))
+            {
+                MessageBox.Show("Tên bàn không được để trống!");
+                return;
+            }
+
+            // Nếu ID = 0 => thêm mới, ngược lại => cập nhật
+            if (maBan == 0)
+            {
+                ThemBan(maBan, tenBan, trangThai, soGhe);
+                MessageBox.Show("Thêm bàn thành công!");
+            }
+            else
+            {
+                CapNhatBan(maBan, tenBan, trangThai, soGhe);
+                MessageBox.Show("Cập nhật bàn thành công!");
+            }
+        }
+
+        private void btnReload_Click(object sender, EventArgs e)
+        {
+            LoadBan();
+        }
+
+        private void tsmXoa_Click(object sender, EventArgs e)
         {
             if (dgvBan.SelectedRows.Count > 0)
             {
@@ -117,10 +135,9 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 XoaBan(id);
                 LoadBan();
             }
-
         }
 
-        private void tsmiXemDM_Click(object sender, EventArgs e)
+        private void tsmDanhMuc_Click(object sender, EventArgs e)
         {
             if (dgvBan.SelectedRows.Count > 0)
             {
@@ -129,10 +146,9 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 BillsForm billsForm = new BillsForm(id);
                 billsForm.ShowDialog();
             }
-
         }
 
-        private void tsmiXemNK_Click(object sender, EventArgs e)
+        private void tsmNhatKy_Click(object sender, EventArgs e)
         {
             if (dgvBan.SelectedRows.Count > 0)
             {
@@ -141,59 +157,11 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 BillDetailsForm logForm = new BillDetailsForm(id);
                 logForm.ShowDialog();
             }
-
         }
 
-        private void btnSave_Click(object sender, EventArgs e)
+        private void btnCancel_Click(object sender, EventArgs e)
         {
-            int maBan = Convert.ToInt32(dgvBan.SelectedRows[0].Cells[0].Value);
-            string tenBan = dgvBan.SelectedRows[0].Cells[1].Value.ToString();
-            int trangThai = Convert.ToInt32(dgvBan.SelectedRows[0].Cells[2].Value);
-            int soGhe = Convert.ToInt32(dgvBan.SelectedRows[0].Cells[3].Value);
-            foreach (DataGridViewRow row in dgvBan.SelectedRows)
-            {
-                if (row.Index == 0)
-                {
-                    MessageBox.Show("Vui lòng chọn món ăn để lưu!");
-                    return;
-                }
-                int id = Convert.ToInt32(row.Cells[0].Value);
-                if (id == 0)
-                {
-                    ThemBan(tenBan, trangThai, soGhe);
-                    MessageBox.Show("Thêm món thành công!");
-                }
-                else
-                {
-                    CapNhatBan(maBan, tenBan, trangThai, soGhe);
-                    MessageBox.Show("Cập nhật món thành công!");
-                }
-
-            }
-
-        }
-
-        private void btnReload_Click(object sender, EventArgs e)
-        {
-            LoadBan();
-        }
-
-        private void btnNhomMonAn_Click(object sender, EventArgs e)
-        {
-            var frm = new CategoryForm();
-            frm.ShowDialog();
-        }
-
-        private void btnBill_Click(object sender, EventArgs e)
-        {
-            var frm = new BillsForm(0);
-            frm.ShowDialog();
-        }
-
-        private void btnAccount_Click(object sender, EventArgs e)
-        {
-            var frm = new AccountManagerForm();
-            frm.ShowDialog();
+            this.Close();
         }
     }
 }

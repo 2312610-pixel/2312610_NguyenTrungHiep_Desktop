@@ -1,4 +1,4 @@
-﻿namespace _2312610_NguyenTrungHIep_ChuDe4
+﻿namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     partial class BillDetailsForm
     {
@@ -45,40 +45,50 @@
             this.FoodID,
             this.Quantity});
             this.dgvBillDetails.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.dgvBillDetails.Location = new System.Drawing.Point(0, 6);
+            this.dgvBillDetails.Location = new System.Drawing.Point(0, 170);
+            this.dgvBillDetails.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.dgvBillDetails.Name = "dgvBillDetails";
-            this.dgvBillDetails.Size = new System.Drawing.Size(457, 150);
-            this.dgvBillDetails.TabIndex = 0;
+            this.dgvBillDetails.RowHeadersWidth = 62;
+            this.dgvBillDetails.Size = new System.Drawing.Size(800, 280);
+            this.dgvBillDetails.TabIndex = 1;
             // 
             // ID
             // 
             this.ID.DataPropertyName = "ID";
             this.ID.HeaderText = "Mã bill chi tiết";
+            this.ID.MinimumWidth = 8;
             this.ID.Name = "ID";
+            this.ID.Width = 150;
             // 
             // InvoiceID
             // 
             this.InvoiceID.DataPropertyName = "InvoiceID";
             this.InvoiceID.HeaderText = "Mã bill";
+            this.InvoiceID.MinimumWidth = 8;
             this.InvoiceID.Name = "InvoiceID";
+            this.InvoiceID.Width = 150;
             // 
             // FoodID
             // 
             this.FoodID.DataPropertyName = "FoodID";
             this.FoodID.HeaderText = "Mã thức ăn";
+            this.FoodID.MinimumWidth = 8;
             this.FoodID.Name = "FoodID";
+            this.FoodID.Width = 150;
             // 
             // Quantity
             // 
             this.Quantity.DataPropertyName = "Quantity";
             this.Quantity.HeaderText = "Số lượng";
+            this.Quantity.MinimumWidth = 8;
             this.Quantity.Name = "Quantity";
+            this.Quantity.Width = 150;
             // 
             // BillDetailsForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(457, 156);
+            this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.dgvBillDetails);
             this.Name = "BillDetailsForm";
             this.Text = "BillDetailsForm";

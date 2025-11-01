@@ -13,8 +13,6 @@ namespace Lab_Advanced_Command
 {
     public partial class OrderDetailsForm : Form
     {
-        string connectionString = Configs.ConnectionString;
-
         private int billID;
         public OrderDetailsForm(int billID)
         {
@@ -24,8 +22,9 @@ namespace Lab_Advanced_Command
 
         private void LoadDetails()
         {
-            SqlConnection con = new SqlConnection(connectionString);
-            SqlCommand cmd = con.CreateCommand();
+            using (SqlConnection con = new SqlConnection("server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;"))
+            {
+                SqlCommand cmd = con.CreateCommand();
                 cmd.CommandText = "select b.Name, b.Price, a.Quantity, (b.Price * a.Quantity) as [Thành tiền] from BillDetails a, Food b where a.FoodID = b.ID and a.InvoiceID = @bill";
                 cmd.Parameters.AddWithValue("@bill", billID);
 
@@ -37,21 +36,19 @@ namespace Lab_Advanced_Command
                 con.Close();
                 con.Dispose();
                 dgvDetails.DataSource = table;
-            
+            }    
+        }
+
+        private void OrderDetailsForm_Load(object sender, EventArgs e)
+        {
+            txtMaHD.Text = billID.ToString();
+
+            LoadDetails();
         }
 
         private void btnCancel_Click(object sender, EventArgs e)
         {
             this.Close();
-
-        }
-
-        private void OrderDetailForm_Load(object sender, EventArgs e)
-        {
-            txtMaHD.Text = billID.ToString();
-
-            LoadDetails();
-
         }
     }
 }

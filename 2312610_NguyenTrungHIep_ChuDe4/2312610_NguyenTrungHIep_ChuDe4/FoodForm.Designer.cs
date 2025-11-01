@@ -1,4 +1,4 @@
-﻿namespace _2312610_NguyenTrungHIep_ChuDe4
+﻿namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     partial class FoodForm
     {
@@ -35,9 +35,9 @@
             this.clMaNhom = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.clPrice = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.clGhiChu = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.btnDelete = new System.Windows.Forms.Button();
             this.btnSave = new System.Windows.Forms.Button();
-            this.label1 = new System.Windows.Forms.Label();
+            this.btnDelete = new System.Windows.Forms.Button();
+            this.btnCancel = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvFood)).BeginInit();
             this.SuspendLayout();
             // 
@@ -52,14 +52,13 @@
             this.clPrice,
             this.clGhiChu});
             this.dgvFood.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.dgvFood.Location = new System.Drawing.Point(0, 81);
-            this.dgvFood.Margin = new System.Windows.Forms.Padding(2);
+            this.dgvFood.Location = new System.Drawing.Point(0, 182);
             this.dgvFood.Name = "dgvFood";
             this.dgvFood.RowHeadersWidth = 62;
             this.dgvFood.RowTemplate.Height = 28;
             this.dgvFood.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvFood.Size = new System.Drawing.Size(768, 174);
-            this.dgvFood.TabIndex = 2;
+            this.dgvFood.Size = new System.Drawing.Size(965, 268);
+            this.dgvFood.TabIndex = 0;
             // 
             // clID
             // 
@@ -109,51 +108,50 @@
             this.clGhiChu.Name = "clGhiChu";
             this.clGhiChu.Width = 150;
             // 
-            // btnDelete
-            // 
-            this.btnDelete.Location = new System.Drawing.Point(439, 11);
-            this.btnDelete.Margin = new System.Windows.Forms.Padding(2);
-            this.btnDelete.Name = "btnDelete";
-            this.btnDelete.Size = new System.Drawing.Size(79, 34);
-            this.btnDelete.TabIndex = 3;
-            this.btnDelete.Text = "Delete";
-            this.btnDelete.UseVisualStyleBackColor = true;
-            this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
-            // 
             // btnSave
             // 
-            this.btnSave.Location = new System.Drawing.Point(336, 11);
-            this.btnSave.Margin = new System.Windows.Forms.Padding(2);
+            this.btnSave.Location = new System.Drawing.Point(504, 32);
             this.btnSave.Name = "btnSave";
-            this.btnSave.Size = new System.Drawing.Size(79, 34);
-            this.btnSave.TabIndex = 4;
+            this.btnSave.Size = new System.Drawing.Size(118, 53);
+            this.btnSave.TabIndex = 1;
             this.btnSave.Text = "Save";
             this.btnSave.UseVisualStyleBackColor = true;
             this.btnSave.Click += new System.EventHandler(this.btnSave_Click);
             // 
-            // label1
+            // btnDelete
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(22, 56);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(288, 13);
-            this.label1.TabIndex = 5;
-            this.label1.Text = "Khi thêm món mới hãy chọn dòng mới và để mã món là số 0";
+            this.btnDelete.Location = new System.Drawing.Point(659, 32);
+            this.btnDelete.Name = "btnDelete";
+            this.btnDelete.Size = new System.Drawing.Size(118, 53);
+            this.btnDelete.TabIndex = 1;
+            this.btnDelete.Text = "Delete";
+            this.btnDelete.UseVisualStyleBackColor = true;
+            this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
+            // 
+            // btnCancel
+            // 
+            this.btnCancel.Location = new System.Drawing.Point(351, 32);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(118, 53);
+            this.btnCancel.TabIndex = 10;
+            this.btnCancel.Text = "Quay lại";
+            this.btnCancel.UseVisualStyleBackColor = true;
+            this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
             // 
             // FoodForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(768, 255);
-            this.Controls.Add(this.label1);
-            this.Controls.Add(this.dgvFood);
+            this.ClientSize = new System.Drawing.Size(965, 450);
+            this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnDelete);
             this.Controls.Add(this.btnSave);
+            this.Controls.Add(this.dgvFood);
             this.Name = "FoodForm";
-            this.Text = "FoodForm";
+            this.Text = "Danh sách món ăn";
+            this.Load += new System.EventHandler(this.FoodForm_Load);
             ((System.ComponentModel.ISupportInitialize)(this.dgvFood)).EndInit();
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
@@ -166,8 +164,8 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn clMaNhom;
         private System.Windows.Forms.DataGridViewTextBoxColumn clPrice;
         private System.Windows.Forms.DataGridViewTextBoxColumn clGhiChu;
-        private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnSave;
-        private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Button btnDelete;
+        private System.Windows.Forms.Button btnCancel;
     }
 }

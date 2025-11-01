@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace _2312610_NguyenTrungHIep_ChuDe4
+namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     internal static class Program
     {
@@ -16,7 +16,7 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+            Application.Run(new Tong());
         }
     }
 }

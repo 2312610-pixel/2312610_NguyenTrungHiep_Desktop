@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace Lab_Advanced_Command
 {
-    internal static class Program
+    static class Program
     {
         /// <summary>
         /// The main entry point for the application.
@@ -16,7 +16,7 @@ namespace Lab_Advanced_Command
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new frmFood());
+            Application.Run(new FoodForm());
         }
     }
 }

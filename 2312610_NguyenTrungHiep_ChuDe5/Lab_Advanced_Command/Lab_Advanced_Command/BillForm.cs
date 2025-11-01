@@ -11,34 +11,16 @@ using System.Windows.Forms;
 
 namespace Lab_Advanced_Command
 {
-    public partial class frmBill : Form
+    public partial class BillForm : Form
     {
-        string connectionString = Configs.ConnectionString;
-
-        public frmBill()
+        public BillForm()
         {
             InitializeComponent();
         }
-
-        private void dtpNgay_ValueChanged(object sender, EventArgs e)
-        {
-            LoadBill();
-            TongDTNgay();
-            TongHoaDon();
-
-        }
-
-        private void BillForm_Load(object sender, EventArgs e)
-        {
-            LoadBill();
-            TongDTNgay();
-            TongHoaDon();
-
-
-        }
+        public string query = "Server = TUNN\\ANHTUAN ; database = Restaurant_Management ; Integrated security=true;";
         public void LoadBill()
         {
-            using (SqlConnection con = new SqlConnection(connectionString))
+            using (SqlConnection con = new SqlConnection(query))
             {
                 SqlCommand cmd = con.CreateCommand();
                 cmd.CommandText = "exec pList @ngay = @day";
@@ -54,6 +36,21 @@ namespace Lab_Advanced_Command
                 dgvDanhSach.DataSource = table;
             }
         }
+
+        private void BillForm_Load(object sender, EventArgs e)
+        {
+            LoadBill();
+            TongDTNgay();
+            TongHoaDon();
+        }
+
+        private void dtpNgay_ValueChanged(object sender, EventArgs e)
+        {
+            LoadBill();
+            TongDTNgay();
+            TongHoaDon();
+        }
+
         public void DisplayBill(DataRowView rowView)
         {
             try
@@ -70,41 +67,41 @@ namespace Lab_Advanced_Command
         private void TongDTNgay()
         {
             Decimal tong = 0;
-            SqlConnection con = new SqlConnection(connectionString);
-            SqlCommand cmd = con.CreateCommand();
-            cmd.CommandText = "select sum(Amount + (Amount*Tax/100) - (Amount * Discount / 100)) from Bills where CheckoutDate = @ngay and Account = @name";
-            cmd.Parameters.AddWithValue("@ngay", dtpNgay.Text);
-            cmd.Parameters.AddWithValue("@name", txtName.Text);
+            using (SqlConnection con = new SqlConnection("server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;"))
+            {
+                SqlCommand cmd = con.CreateCommand();
+                cmd.CommandText = "select sum(Amount + (Amount*Tax/100) - (Amount * Discount / 100)) from Bills where CheckoutDate = @ngay and Account = @name";
+                cmd.Parameters.AddWithValue("@ngay", dtpNgay.Text);
+                cmd.Parameters.AddWithValue("@name", txtName.Text);
 
-            con.Open();
-            object result = cmd.ExecuteScalar();
-            if (result != DBNull.Value && result != null)
-                tong = Convert.ToDecimal(result);
-            con.Close();
-            con.Dispose();
-
+                con.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != DBNull.Value && result != null)
+                    tong = Convert.ToDecimal(result);
+                con.Close();
+                con.Dispose();
+            }
             lblSum.Text = tong.ToString();
         }
 
         private void TongHoaDon()
         {
             Decimal tong = 0;
-            SqlConnection con = new SqlConnection(connectionString);
-            SqlCommand cmd = con.CreateCommand();
-            cmd.CommandText = "select count(ID) from Bills where CheckoutDate = @ngay and Account = @name";
-            cmd.Parameters.AddWithValue("@ngay", dtpNgay.Text);
-            cmd.Parameters.AddWithValue("@name", txtName.Text);
+            using (SqlConnection con = new SqlConnection("server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;"))
+            {
+                SqlCommand cmd = con.CreateCommand();
+                cmd.CommandText = "select count(ID) from Bills where CheckoutDate = @ngay and Account = @name";
+                cmd.Parameters.AddWithValue("@ngay", dtpNgay.Text);
+                cmd.Parameters.AddWithValue("@name", txtName.Text);
 
-            con.Open();
-            object result = cmd.ExecuteScalar();
-            if (result != DBNull.Value && result != null)
-                tong = Convert.ToDecimal(result);
-            con.Close();
-            con.Dispose();
-
+                con.Open();
+                object result = cmd.ExecuteScalar();
+                if (result != DBNull.Value && result != null)
+                    tong = Convert.ToDecimal(result);
+                con.Close();
+                con.Dispose();
+            }
             lblCount.Text = tong.ToString();
         }
-
-
     }
 }

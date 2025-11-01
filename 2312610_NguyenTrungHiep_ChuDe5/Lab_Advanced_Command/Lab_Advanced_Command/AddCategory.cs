@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.IO.Pipes;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,22 +14,15 @@ namespace Lab_Advanced_Command
 {
     public partial class AddCategory : Form
     {
-        string connectionString = Configs.ConnectionString;
-
         public AddCategory()
         {
             InitializeComponent();
         }
 
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.Close();
-
-        }
-
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            SqlConnection con = new SqlConnection(connectionString);
+            SqlConnection con = new SqlConnection("server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;");
+
             con.Open();
             SqlCommand cmd = con.CreateCommand();
             cmd.CommandText = "exec InsertCategory @name = @Name, @type = @Type";
@@ -55,7 +49,11 @@ namespace Lab_Advanced_Command
             }
             con.Close();
             con.Dispose();
+        }
 
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }

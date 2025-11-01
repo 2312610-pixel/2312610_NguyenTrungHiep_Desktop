@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -10,23 +9,16 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace _2312610_NguyenTrungHIep_ChuDe4
+namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
-    public partial class AccountManagerForm : Form
+    public partial class AccountManager : Form
     {
-        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
-        public AccountManagerForm()
+        public AccountManager()
         {
             InitializeComponent();
-            
         }
+        string conn = "server=TUNN\\ANHTUAN; database=Restaurant_Management; Integrated Security = True";
 
-        private void AccountManagerForm_Load(object sender, EventArgs e)
-        {
-            LoadNhom();
-            LoadAccountData();
-
-        }
         public void LoadAccountData()
         {
 
@@ -58,19 +50,11 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             cbNhom.DataSource = dt;
             cbNhom.DisplayMember = "RoleName";
             cbNhom.ValueMember = "ID";
-
-            //connection.Open();
-            //var reader = cmd.ExecuteReader();
-            //SqlDataReader sqlDataReader = reader;
-            //while (reader.Read())
-            //{
-            //    string tenNhom = reader["Notes"].ToString();
-            //    cbNhom.Items.Add(tenNhom);
-            //}
-            //connection.Close();
-            //connection.Dispose();
-
-
+        }
+        private void AccountManager_Load(object sender, EventArgs e)
+        {
+            LoadNhom();
+            LoadAccountData();
         }
 
         public void TimTheoTrangThai()
@@ -97,7 +81,7 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             sqlConnection.Dispose();
 
             dgvAccount.DataSource = dt;
-            
+
         }
         public void TimTheoNhom()
         {
@@ -122,22 +106,19 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             LoadAccountData();
             rdActive.Checked = false;
             rdInactive.Checked = false;
-            cbNhom.Text ="";
+            cbNhom.Text = "";
         }
 
         private void btnTim_Click(object sender, EventArgs e)
         {
-            if(rdActive.Checked || rdInactive.Checked)
+            if (rdActive.Checked || rdInactive.Checked)
             {
-
                 TimTheoTrangThai();
             }
             else
             {
-
-            TimTheoNhom();
+                TimTheoNhom();
             }
-
         }
         private void SetAccountInactive(string accountName)
         {
@@ -151,7 +132,6 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 connection.Close();
             }
         }
-
         private void ShowAccountRoles(string accountName)
         {
             // You can implement a new form to show roles, for now just show a MessageBox
@@ -226,26 +206,6 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             }
         }
 
-        private void tsmiXoa_Click(object sender, EventArgs e)
-        {
-            if (dgvAccount.SelectedRows.Count > 0)
-            {
-                var accName = dgvAccount.SelectedRows[0].Cells[0].Value.ToString();
-                SetAccountInactive(accName);
-                LoadAccountData();
-            }
-        }
-
-        private void tsmiXem_Click(object sender, EventArgs e)
-        {
-            if (dgvAccount.SelectedRows.Count > 0)
-            {
-                var accName = dgvAccount.SelectedRows[0].Cells[0].Value.ToString();
-                ShowAccountRoles(accName);
-            }
-
-        }
-
         private void btnSave_Click(object sender, EventArgs e)
         {
             foreach (DataGridViewRow row in dgvAccount.SelectedRows)
@@ -285,6 +245,28 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             }
         }
 
+        private void tsmXoaAcc_Click(object sender, EventArgs e)
+        {
+            if (dgvAccount.SelectedRows.Count > 0)
+            {
+                var accName = dgvAccount.SelectedRows[0].Cells[0].Value.ToString();
+                SetAccountInactive(accName);
+                LoadAccountData();
+            }
+        }
 
+        private void tsmXem_Click(object sender, EventArgs e)
+        {
+            if (dgvAccount.SelectedRows.Count > 0)
+            {
+                var accName = dgvAccount.SelectedRows[0].Cells[0].Value.ToString();
+                ShowAccountRoles(accName);
+            }
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
     }
 }

@@ -8,24 +8,66 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
 
 namespace Lab_Advanced_Command
 {
     public partial class FoodInfoForm : Form
     {
-        string connectionString = Configs.ConnectionString;
-
         public FoodInfoForm()
         {
             InitializeComponent();
+        }
+
+        private void FoodInfoForm_Load(object sender, EventArgs e)
+        {
+            this.InitValues();
+        }
+
+        private void InitValues()
+        {
+            string connectionString = "server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;";
+            SqlConnection con = new SqlConnection(connectionString);
+
+            SqlCommand cmd = con.CreateCommand();
+
+            cmd.CommandText = "select ID, Name from Category";
+
+            SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+            DataSet table = new DataSet();
+
+            con.Open();
+
+            adapter.Fill(table, "Category");
+
+            cbbCatName.DataSource = table.Tables["Category"];
+
+            cbbCatName.DisplayMember = "Name";
+
+            cbbCatName.ValueMember = "ID";
+
+            con.Close();
+            con.Dispose();
+        }
+
+        private void resetText()
+        {
+            txtID.ResetText();
+            txtName.ResetText();
+            txtNotes.ResetText();
+            txtUnit.ResetText();
+            cbbCatName.ResetText();
+            nudPrice.ResetText();
         }
 
         private void btnAddFood_Click(object sender, EventArgs e)
         {
             try
             {
-                SqlConnection con = new SqlConnection(connectionString);
-                SqlCommand cmd = con.CreateCommand();
+                string connectionString = "server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;";
+                SqlConnection conn = new SqlConnection(connectionString);
+
+                SqlCommand cmd = conn.CreateCommand();
 
                 cmd.CommandText = "EXECUTE InsertFood @id OUTPUT, @name, @unit, @foodCategoryID, @price, @notes";
 
@@ -47,7 +89,7 @@ namespace Lab_Advanced_Command
                 cmd.Parameters["@notes"].Value = txtNotes.Text;
 
                 //mở kết nối
-                con.Open();
+                conn.Open();
 
                 int numRowAffected = cmd.ExecuteNonQuery();
 
@@ -66,8 +108,8 @@ namespace Lab_Advanced_Command
                 }
 
                 // Đóng kết nối
-                con.Close();
-                con.Dispose();
+                conn.Close();
+                conn.Dispose();
             }
             catch (SqlException exception)
             {
@@ -77,80 +119,6 @@ namespace Lab_Advanced_Command
             {
                 MessageBox.Show(exception.Message, "Error");
             }
-
-        }
-
-        private void btnUpdateFood_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                SqlConnection con = new SqlConnection(connectionString);
-
-                SqlCommand cmd = con.CreateCommand();
-                cmd.CommandText = "EXECUTE UpdateFood @id, @name, @unit, @foodCategoryID, @price, @notes";
-
-                // Thêm tham số vào đối tượng Command
-                cmd.Parameters.Add("@id", SqlDbType.Int);
-                cmd.Parameters.Add("@name", SqlDbType.NVarChar, 100);
-                cmd.Parameters.Add("@unit", SqlDbType.NVarChar, 100);
-                cmd.Parameters.Add("@foodCategoryID", SqlDbType.Int);
-                cmd.Parameters.Add("@price", SqlDbType.Int);
-                cmd.Parameters.Add("@notes", SqlDbType.NVarChar, 300);
-
-                // Truyền giá trị vào thủ tục qua tham số
-                cmd.Parameters["@id"].Value = int.Parse(txtID.Text);
-                cmd.Parameters["@name"].Value = txtName.Text;
-                cmd.Parameters["@unit"].Value = txtUnit.Text;
-                cmd.Parameters["@foodCategoryID"].Value = cbbCatName.SelectedValue;
-                cmd.Parameters["@price"].Value = nudPrice.Value;
-                cmd.Parameters["@notes"].Value = txtNotes.Text;
-
-                //mở kết nối
-                con.Open();
-                int numRowAffected = cmd.ExecuteNonQuery();
-
-                // Thông báo kết quả
-                if (numRowAffected > 0)
-                {
-                    MessageBox.Show("Successfully updating food", "Message");
-                    this.ResetText();
-                }
-                else
-                {
-                    MessageBox.Show("Updating food failed");
-                }
-
-                // đóng kết nối
-                con.Close();
-                con.Dispose();
-            }
-            // Bắt lỗi SQL và các lỗi khác
-            catch (SqlException exception)
-            {
-                MessageBox.Show(exception.Message, "SQL Error");
-            }
-            catch (Exception exception)
-            {
-                MessageBox.Show(exception.Message, "Error");
-            }
-
-        }
-
-        private void btnCancel_Click(object sender, EventArgs e)
-        {
-            this.Close();
-
-        }
-
-        private void btnAddNew_Click(object sender, EventArgs e)
-        {
-            AddCategory form = new AddCategory();
-            DialogResult kq = form.ShowDialog();
-            if (kq == DialogResult.OK)
-            {
-                InitValues();
-            }
-
         }
 
         public void DisplayFoodInfo(DataRowView rowView)
@@ -183,46 +151,75 @@ namespace Lab_Advanced_Command
             }
         }
 
-
-        private void FoodInfoForm_Load(object sender, EventArgs e)
+        private void btnUpdateFood_Click(object sender, EventArgs e)
         {
-            this.InitValues();
+            try
+            {
+                string connectionString = "server=TUNN\\ANHTUAN; database = Restaurant_Management; Integrated Security = true;";
+                SqlConnection conn = new SqlConnection(connectionString);
 
+                SqlCommand cmd = conn.CreateCommand();
+                cmd.CommandText = "EXECUTE UpdateFood @id, @name, @unit, @foodCategoryID, @price, @notes";
+
+                // Thêm tham số vào đối tượng Command
+                cmd.Parameters.Add("@id", SqlDbType.Int);
+                cmd.Parameters.Add("@name", SqlDbType.NVarChar, 100);
+                cmd.Parameters.Add("@unit", SqlDbType.NVarChar, 100);
+                cmd.Parameters.Add("@foodCategoryID", SqlDbType.Int);
+                cmd.Parameters.Add("@price", SqlDbType.Int);
+                cmd.Parameters.Add("@notes", SqlDbType.NVarChar, 300);
+
+                // Truyền giá trị vào thủ tục qua tham số
+                cmd.Parameters["@id"].Value = int.Parse(txtID.Text);
+                cmd.Parameters["@name"].Value = txtName.Text;
+                cmd.Parameters["@unit"].Value = txtUnit.Text;
+                cmd.Parameters["@foodCategoryID"].Value = cbbCatName.SelectedValue;
+                cmd.Parameters["@price"].Value = nudPrice.Value;
+                cmd.Parameters["@notes"].Value = txtNotes.Text;
+
+                //mở kết nối
+                conn.Open();
+                int numRowAffected = cmd.ExecuteNonQuery();
+
+                // Thông báo kết quả
+                if (numRowAffected > 0)
+                {
+                    MessageBox.Show("Successfully updating food", "Message");
+                    this.ResetText();
+                }
+                else
+                {
+                    MessageBox.Show("Updating food failed");
+                }
+
+                // đóng kết nối
+                conn.Close();
+                conn.Dispose();
+            }
+            // Bắt lỗi SQL và các lỗi khác
+            catch (SqlException exception)
+            {
+                MessageBox.Show(exception.Message, "SQL Error");
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Error");
+            }
         }
 
-        private void InitValues()
+        private void btnCancel_Click(object sender, EventArgs e)
         {
-            SqlConnection con = new SqlConnection(connectionString);
-
-            SqlCommand cmd = con.CreateCommand();
-
-            cmd.CommandText = "select ID, Name from Category";
-
-            SqlDataAdapter adapter = new SqlDataAdapter(cmd);
-            DataSet table = new DataSet();
-
-            con.Open();
-
-            adapter.Fill(table, "Category");
-
-            cbbCatName.DataSource = table.Tables["Category"];
-
-            cbbCatName.DisplayMember = "Name";
-
-            cbbCatName.ValueMember = "ID";
-
-            con.Close();
-            con.Dispose();
-        }
-        private void resetText()
-        {
-            txtID.ResetText();
-            txtName.ResetText();
-            txtNotes.ResetText();
-            txtUnit.ResetText();
-            cbbCatName.ResetText();
-            nudPrice.ResetText();
+            this.Close();
         }
 
+        private void btnAddNew_Click(object sender, EventArgs e)
+        {
+            AddCategory form = new AddCategory();
+            DialogResult kq = form.ShowDialog();
+            if(kq == DialogResult.OK)
+            {
+                InitValues();
+            }    
+        }
     }
 }

@@ -9,29 +9,17 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace _2312610_NguyenTrungHIep_ChuDe4
+namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     public partial class BillsForm : Form
     {
-        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
-        public BillsForm()
-        {
-            InitializeComponent();
-        }
-
         public BillsForm(int tableId)
         {
             InitializeComponent();
             LoadBillsByTable(tableId);
         }
+        string conn = "server=TUNN\\ANHTUAN; database=Restaurant_Management; Integrated Security = True";
 
-        private void BillsForm_Load(object sender, EventArgs e)
-        {
-            LoadBillsForm();
-            TongDoanhThu();
-            TongDaGiam();
-
-        }
         public void LoadBillsForm()
         {
             SqlConnection connection = new SqlConnection(conn);
@@ -65,7 +53,7 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             DateTime denNgay = dtpDenNgay.Value;
             SqlConnection connection = new SqlConnection(conn);
             SqlCommand cmd = connection.CreateCommand();
-            cmd.CommandText = "Select * from TimTheoNgay(CAST(N'" + tuNgay+ "' AS SmallDateTime), CAST(N'" + denNgay+ "' AS SmallDateTime))";
+            cmd.CommandText = "Select * from Bills where CheckoutDate between CAST(N'" + tuNgay + "' AS SmallDateTime) and CAST(N'" + denNgay + "' AS SmallDateTime)";
             connection.Open();
             SqlDataAdapter da = new SqlDataAdapter(cmd);
             DataTable dt = new DataTable("Bills");
@@ -74,33 +62,6 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             connection.Close();
             connection.Dispose();
         }
-
-        private void dgvBills_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-            if (e.RowIndex >= 0)
-            {
-                // Lấy ID hóa đơn từ dòng được chọn
-                int billID = Convert.ToInt32(dgvBills.Rows[e.RowIndex].Cells["ID"].Value);
-
-                // Tạo form chi tiết hóa đơn
-                BillDetailsForm frm = new BillDetailsForm(billID);
-
-                // Hiển thị form dưới dạng dialog
-                frm.ShowDialog();
-            }
-        }
-
-        private void btnTim_Click(object sender, EventArgs e)
-        {
-            TimTheoNgay();
-        }
-
-        private void btnTai_Click(object sender, EventArgs e)
-        {
-            LoadBillsForm();
-        }
-
         private void TongDoanhThu()
         {
             Decimal tong = 0;
@@ -135,6 +96,38 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 connection.Dispose();
             }
             lblGiam.Text = tong.ToString();
+        }
+
+        private void btnTai_Click(object sender, EventArgs e)
+        {
+            LoadBillsForm();
+        }
+
+        private void btnTim_Click(object sender, EventArgs e)
+        {
+            TimTheoNgay();
+        }
+
+        private void dgvBills_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0)
+            {
+                // Lấy ID hóa đơn từ dòng được chọn
+                int billID = Convert.ToInt32(dgvBills.Rows[e.RowIndex].Cells["ID"].Value);
+
+                // Tạo form chi tiết hóa đơn
+                BillDetailsForm frm = new BillDetailsForm(billID);
+
+                // Hiển thị form dưới dạng dialog
+                frm.ShowDialog();
+            }
+        }
+
+        private void BillsForm_Load(object sender, EventArgs e)
+        {
+            LoadBillsForm();
+            TongDoanhThu();
+            TongDaGiam();
         }
     }
 }

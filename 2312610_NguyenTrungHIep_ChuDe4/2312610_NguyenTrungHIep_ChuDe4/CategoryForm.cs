@@ -9,39 +9,24 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace _2312610_NguyenTrungHIep_ChuDe4
+namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     public partial class CategoryForm : Form
     {
-        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
-
         public CategoryForm()
         {
             InitializeComponent();
         }
 
-        public bool Check()
+        string conn = "server=TUNN\\ANHTUAN; database=Restaurant_Management; Integrated Security = True";
+
+        public bool check()
         {
-            if (string.IsNullOrWhiteSpace(txtName.Text) || string.IsNullOrWhiteSpace(cbType.Text))
-            {
-                
-                return true;
-            }
-            else
+            if(string.IsNullOrWhiteSpace(txtName.Text) || string.IsNullOrWhiteSpace(txtType.Text))
                 return false;
+            else
+                return true;
         }
-
-        public void Reset()
-        {
-            txtID.Text = "";
-            txtName.Text = "";
-            cbType.Text = "";
-            btnAdd.Enabled = true;
-            btnUpdate.Enabled = false;
-            btnDelete.Enabled = false;
-        }
-
-
         private void Display(SqlDataReader reader)
         {
             lvCategory.Items.Clear();
@@ -53,20 +38,35 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 lvCategory.Items.Add(item);
             }
         }
+
+        private void btnLoad_Click(object sender, EventArgs e)
+        {
+            using (SqlConnection sqlConnection = new SqlConnection(conn))
+            {
+                reset();
+                string query = "SELECT * FROM Category";
+                SqlCommand sqlCommand = new SqlCommand(query, sqlConnection);
+                sqlConnection.Open();
+                SqlDataReader reader = sqlCommand.ExecuteReader();
+                this.Display(reader);
+                sqlConnection.Close();
+            }
+        }
+
         private void btnAdd_Click(object sender, EventArgs e)
         {
             using (SqlConnection sqlConnection = new SqlConnection(conn))
             {
                 SqlCommand cmd = sqlConnection.CreateCommand();
-                if (Check() == true)
+                if(check() == false)
                 {
                     MessageBox.Show("Vui lòng nhập đầy đủ thông tin!");
                     return;
-                }
+                }    
 
                 cmd.CommandText = "insert into Category (Name, Type) values (@name, @type)";
                 cmd.Parameters.AddWithValue("@name", txtName.Text);
-                cmd.Parameters.AddWithValue("@type", cbType.Text == "Thức uống" ? 0 : 1);
+                cmd.Parameters.AddWithValue("@type", txtType.Text == "Thức uống" ? 0 : 1);
 
                 sqlConnection.Open();
                 int numOfRows = cmd.ExecuteNonQuery();
@@ -77,31 +77,49 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                     btnLoad.PerformClick();
 
                     txtName.Text = "";
-                    cbType.Text = "";
+                    txtType.Text = "";
                 }
                 else
                 {
                     MessageBox.Show("Thêm thất bại!");
                 }
             }
+        }
 
+        private void lvCategory_Click(object sender, EventArgs e)
+        {
+            ListViewItem item = lvCategory.SelectedItems[0];
+
+            txtID.Text = item.SubItems[0].Text;
+            txtName.Text = item.SubItems[1].Text;
+            txtType.Text = item.SubItems[2].Text == "0" ? "Thức uống" : "Đồ ăn";
+
+            btnAdd.Enabled = false;
+            btnUpdate.Enabled = true;
+            btnDelete.Enabled = true;
+        }
+
+        public void reset()
+        {
+            txtID.Text = "";
+            txtName.Text = "";
+            txtType.Text = "";
+            btnAdd.Enabled = true;
+            btnUpdate.Enabled = false;
+            btnDelete.Enabled = false;
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
             SqlConnection sqlConnection = new SqlConnection(conn);
-            if (Check() == true)
-            {
-                MessageBox.Show("Vui lòng nhập đầy đủ thông tin!");
-                return;
-            }
+            check();
 
             SqlCommand sqlCommand = sqlConnection.CreateCommand();
 
             sqlCommand.CommandText = "UPDATE Category SET Name = @name, Type = @type where ID = @id";
 
             sqlCommand.Parameters.AddWithValue("@name", txtName.Text);
-            sqlCommand.Parameters.AddWithValue("@type", cbType.Text == "Thức uống" ? 0 : 1);
+            sqlCommand.Parameters.AddWithValue("@type", txtType.Text == "Thức uống" ? 0 : 1);
             sqlCommand.Parameters.AddWithValue("@id", txtID.Text);
 
             sqlConnection.Open();
@@ -112,11 +130,11 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
             {
                 ListViewItem item = lvCategory.SelectedItems[0];
                 item.SubItems[1].Text = txtName.Text;
-                item.SubItems[2].Text = cbType.Text;
+                item.SubItems[2].Text = txtType.Text;
 
                 txtID.Text = "";
                 txtName.Text = "";
-                cbType.Text = "";
+                txtType.Text = "";
 
                 btnUpdate.Enabled = false;
                 btnDelete.Enabled = false;
@@ -128,7 +146,6 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
                 MessageBox.Show("Đã có lỗi xảy ra. Vui lòng thử lại");
             }
             sqlConnection.Close();
-
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
@@ -153,7 +170,7 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
 
                 txtID.Text = "";
                 txtName.Text = "";
-                cbType.Text = "";
+                txtType.Text = "";
 
                 btnUpdate.Enabled = false;
                 btnDelete.Enabled = false;
@@ -167,38 +184,24 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
 
         }
 
-        private void btnLoad_Click(object sender, EventArgs e)
+        private void CategoryForm_Load(object sender, EventArgs e)
         {
             using (SqlConnection sqlConnection = new SqlConnection(conn))
             {
-                Reset();
                 string query = "SELECT * FROM Category";
                 SqlCommand sqlCommand = new SqlCommand(query, sqlConnection);
                 sqlConnection.Open();
                 SqlDataReader reader = sqlCommand.ExecuteReader();
                 this.Display(reader);
                 sqlConnection.Close();
+                btnUpdate.Enabled = false;
+                btnDelete.Enabled = false;
             }
-
-        }
-
-        private void lvCategory_Click(object sender, EventArgs e)
-        {
-            ListViewItem item = lvCategory.SelectedItems[0];
-
-            txtID.Text = item.SubItems[0].Text;
-            txtName.Text = item.SubItems[1].Text;
-            cbType.Text = item.SubItems[2].Text == "0" ? "Thức uống" : "Đồ ăn";
-
-            btnAdd.Enabled = false;
-            btnUpdate.Enabled = true;
-            btnDelete.Enabled = true;
-
         }
 
         private void tsmDelete_Click(object sender, EventArgs e)
         {
-            if (lvCategory.SelectedItems.Count > 0)
+            if(lvCategory.SelectedItems.Count > 0)
             {
                 btnDelete.PerformClick();
             }
@@ -210,12 +213,17 @@ namespace _2312610_NguyenTrungHIep_ChuDe4
 
         private void tsmViewFood_Click(object sender, EventArgs e)
         {
-            if (txtID.Text != "")
+            if(txtID.Text != "")
             {
                 FoodForm foodForm = new FoodForm();
                 foodForm.Show(this);
                 foodForm.LoadFood(Convert.ToInt32(txtID.Text));
-            }
+            }    
+        }
+
+        private void btnCancel_Click(object sender, EventArgs e)
+        {
+            this.Close();
         }
     }
 }

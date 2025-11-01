@@ -9,23 +9,19 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace _2312610_NguyenTrungHIep_ChuDe4
+namespace _2300003_NguyenLeAnhTuan_ChuDe4
 {
     public partial class BillDetailsForm : Form
     {
-        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
-        //public BillDetailsForm()
-        //{
-        //    InitializeComponent();
-        //}
-
         private int _billID;
-
         public BillDetailsForm(int billID)
         {
             InitializeComponent();
             _billID = billID;
         }
+
+        string conn = "server=TUNN\\ANHTUAN; database=Restaurant_Management; Integrated Security = True";
+
         private void BillDetailsForm_Load(object sender, EventArgs e)
         {
             SqlConnection connection = new SqlConnection(conn);
