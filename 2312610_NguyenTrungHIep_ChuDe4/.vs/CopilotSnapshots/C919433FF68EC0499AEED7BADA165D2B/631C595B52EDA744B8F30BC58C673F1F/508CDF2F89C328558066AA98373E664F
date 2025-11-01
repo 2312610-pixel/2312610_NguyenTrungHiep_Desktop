@@ -1,0 +1,273 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace _2312610_NguyenTrungHIep_ChuDe4
+{
+    public partial class AccountManagerForm : Form
+    {
+        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
+        public AccountManagerForm()
+        {
+            InitializeComponent();
+            tsmiXoa.Click += TsmiXoa_Click;
+            tsmiXem.Click += TsmiXem_Click;
+        }
+
+        private void AccountManagerForm_Load(object sender, EventArgs e)
+        {
+            LoadNhom();
+            LoadAccountData();
+
+        }
+        public void LoadAccountData()
+        {
+
+            SqlConnection connection = new SqlConnection(conn);
+            SqlCommand cmd = connection.CreateCommand();
+            cmd.CommandText = "Select * from Account, RoleAccount";
+            connection.Open();
+            SqlDataAdapter da = new SqlDataAdapter(cmd);
+            DataTable ds = new DataTable();
+            da.Fill(ds);
+            dgvAccount.DataSource = ds;
+            connection.Close();
+            connection.Dispose();
+        }
+
+        public void LoadNhom()
+        {
+            cbNhom.Items.Clear();
+            SqlConnection connection = new SqlConnection(conn);
+            SqlCommand cmd = connection.CreateCommand();
+            cmd.CommandText = "Select Notes from RoleAccount";
+            connection.Open();
+            var reader = cmd.ExecuteReader();
+            SqlDataReader sqlDataReader = reader;
+            while (reader.Read())
+            {
+                string tenNhom = reader["Notes"].ToString();
+                cbNhom.Items.Add(tenNhom);
+            }
+            connection.Close();
+            connection.Dispose();
+
+            
+        }
+
+        public void TimTheoTrangThai()
+        {
+            var tt = "";
+            SqlConnection sqlConnection = new SqlConnection(conn);
+            SqlCommand cmd = sqlConnection.CreateCommand();
+            if (rdActive.Checked)
+            {
+                tt = "1";
+            }
+            else if (rdInactive.Checked)
+            {
+                tt = "0";
+            }
+            cmd.CommandText = "Select * from Account, RoleAccount where Actived = "+tt;
+            DataTable dt = new DataTable("Account");
+            SqlDataAdapter da = new SqlDataAdapter(cmd);
+
+            sqlConnection.Open();
+            da.Fill(dt);
+
+            sqlConnection.Close();
+            sqlConnection.Dispose();
+
+            dgvAccount.DataSource = dt;
+            
+        }
+        public void TimTheoNhom()
+        {
+            string timNhom = cbNhom.SelectedItem.ToString();
+            SqlConnection connection = new SqlConnection(conn);
+            string query = "Select * from Account A, RoleAccount B where A.AccountName = B.AccountName and B.Notes = @Notes";
+            using (SqlCommand cmd = new SqlCommand(query, connection))
+            {
+                cmd.Parameters.AddWithValue("@Notes", timNhom);
+                connection.Open();
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvAccount.DataSource = dt;
+                connection.Close();
+                connection.Dispose();
+            }
+        }
+
+        private void btnTai_Click(object sender, EventArgs e)
+        {
+            LoadAccountData();
+            rdActive.Checked = false;
+            rdInactive.Checked = false;
+            cbNhom.Text ="";
+        }
+
+        private void btnTim_Click(object sender, EventArgs e)
+        {
+            if(rdActive.Checked || rdInactive.Checked)
+            {
+
+                TimTheoTrangThai();
+            }
+            else
+            {
+
+            TimTheoNhom();
+            }
+
+        }
+        public void ThemMoi()
+        {
+            using (SqlConnection sqlConnection = new SqlConnection(conn))
+            {
+                foreach (DataGridViewRow row in dgvAccount.SelectedRows)
+                {
+                string accName = row.Cells[0].Value.ToString();
+                string pass = row.Cells[1].Value.ToString();
+                string hoTen = row.Cells[2].Value.ToString();
+                string email = row.Cells[3].Value.ToString();
+                string sdt = row.Cells[4].Value.ToString();
+                DateTime mgayTao= DateTime.Parse(row.Cells[5].Value.ToString());
+                int maVaiTro = Convert.ToInt32(row.Cells[6].Value.ToString());
+                int tt = Convert.ToInt32(row.Cells[7].Value.ToString());
+                string ghiChu = row.Cells[8].Value.ToString();
+                    SqlCommand sqlCommand = sqlConnection.CreateCommand();
+
+                    sqlConnection.Open();
+
+                    SqlDataAdapter da = new SqlDataAdapter(sqlCommand);
+
+                    DataTable dt = new DataTable("ThemHangMoi");
+                    da.Fill(dt);
+
+                    dgvAccount.DataSource = dt;
+
+                    sqlConnection.Close();
+                    sqlConnection.Dispose();
+                    da.Dispose();
+
+
+                }
+            }
+        }
+
+        private void TsmiXoa_Click(object sender, EventArgs e)
+        {
+            if (dgvAccount.SelectedRows.Count > 0)
+            {
+                var accName = dgvAccount.SelectedRows[0].Cells[0].Value.ToString();
+                SetAccountInactive(accName);
+                LoadAccountData();
+            }
+        }
+
+        private void TsmiXem_Click(object sender, EventArgs e)
+        {
+            if (dgvAccount.SelectedRows.Count > 0)
+            {
+                var accName = dgvAccount.SelectedRows[0].Cells[0].Value.ToString();
+                ShowAccountRoles(accName);
+            }
+        }
+
+        private void SetAccountInactive(string accountName)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                string query = "UPDATE Account SET Actived = 0 WHERE AccountName = @AccountName";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@AccountName", accountName);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+
+        private void ShowAccountRoles(string accountName)
+        {
+            // You can implement a new form to show roles, for now just show a MessageBox
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                string query = "SELECT * FROM RoleAccount WHERE AccountName = @AccountName";
+                SqlCommand cmd = new SqlCommand(query, connection);
+                cmd.Parameters.AddWithValue("@AccountName", accountName);
+                connection.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+                StringBuilder sb = new StringBuilder();
+                while (reader.Read())
+                {
+                    sb.AppendLine(reader["Notes"].ToString());
+                }
+                connection.Close();
+                MessageBox.Show(sb.Length > 0 ? sb.ToString() : "Không có vai trò nào.", "Danh sách vai trò");
+            }
+        }
+
+        public void InsertAccount(string accName, string password, string fullName, string email, string tell, DateTime dateCreated)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                SqlCommand cmd = new SqlCommand("Account_Insert", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@name", accName);
+                cmd.Parameters.AddWithValue("@password", password);
+                cmd.Parameters.AddWithValue("@fullname", fullName);
+                cmd.Parameters.AddWithValue("@email", email);
+                cmd.Parameters.AddWithValue("@tell", tell);
+                cmd.Parameters.AddWithValue("@datecreated", dateCreated);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+
+        public void UpdateAccount(string accName, string password, string fullName, string email, string tell, DateTime dateCreated)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                SqlCommand cmd = new SqlCommand("Account_Update", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@AccountName", accName);
+                cmd.Parameters.AddWithValue("@Password", password);
+                cmd.Parameters.AddWithValue("@FullName", fullName);
+                cmd.Parameters.AddWithValue("@Email", email);
+                cmd.Parameters.AddWithValue("@Tell", tell);
+                cmd.Parameters.AddWithValue("@DateCreated", dateCreated);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+
+        public void ResetPassword(string accName, string newPassword)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                SqlCommand cmd = new SqlCommand("Account_Update", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@AccountName", accName);
+                cmd.Parameters.AddWithValue("@Password", newPassword);
+                cmd.Parameters.AddWithValue("@FullName", DBNull.Value);
+                cmd.Parameters.AddWithValue("@Email", DBNull.Value);
+                cmd.Parameters.AddWithValue("@Tell", DBNull.Value);
+                cmd.Parameters.AddWithValue("@DateCreated", DBNull.Value);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+    }
+}

@@ -1,0 +1,39 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Data.SqlClient;
+
+namespace _2312610_NguyenTrungHIep_ChuDe4
+{
+    public partial class MainForm : Form
+    {
+        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
+        public MainForm()
+        {
+            InitializeComponent();
+        }
+
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            LoadBan();
+        }
+
+        private void LoadBan()
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                string query = "SELECT * FROM Ban";
+                SqlDataAdapter da = new SqlDataAdapter(query, connection);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvBan.DataSource = dt;
+            }
+        }
+    }
+}

@@ -1,0 +1,137 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using System.Data.SqlClient;
+
+namespace _2312610_NguyenTrungHIep_ChuDe4
+{
+    public partial class MainForm : Form
+    {
+        string conn = "server=LAPTOP-470KBPRO; database=RestaurantManagement; Integrated Security = True";
+        private ContextMenuStrip contextMenuBan;
+        private ToolStripMenuItem tsmiXoaBan;
+        private ToolStripMenuItem tsmiDanhMucHoaDon;
+        private ToolStripMenuItem tsmiNhatKyHoaDon;
+
+        public MainForm()
+        {
+            InitializeComponent();
+            InitContextMenu();
+        }
+
+        private void MainForm_Load(object sender, EventArgs e)
+        {
+            LoadBan();
+        }
+
+        private void InitContextMenu()
+        {
+            contextMenuBan = new ContextMenuStrip();
+            tsmiXoaBan = new ToolStripMenuItem("Xóa bàn");
+            tsmiDanhMucHoaDon = new ToolStripMenuItem("Xem danh mục hóa đơn");
+            tsmiNhatKyHoaDon = new ToolStripMenuItem("Xem nhật ký hóa đơn");
+            contextMenuBan.Items.AddRange(new ToolStripItem[] { tsmiXoaBan, tsmiDanhMucHoaDon, tsmiNhatKyHoaDon });
+            dgvBan.ContextMenuStrip = contextMenuBan;
+            tsmiXoaBan.Click += TsmiXoaBan_Click;
+            tsmiDanhMucHoaDon.Click += TsmiDanhMucHoaDon_Click;
+            tsmiNhatKyHoaDon.Click += TsmiNhatKyHoaDon_Click;
+        }
+
+        private void LoadBan()
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                string query = "SELECT * FROM Ban";
+                SqlDataAdapter da = new SqlDataAdapter(query, connection);
+                DataTable dt = new DataTable();
+                da.Fill(dt);
+                dgvBan.DataSource = dt;
+            }
+        }
+
+        private void TsmiXoaBan_Click(object sender, EventArgs e)
+        {
+            if (dgvBan.SelectedRows.Count > 0)
+            {
+                int id = Convert.ToInt32(dgvBan.SelectedRows[0].Cells[0].Value);
+                XoaBan(id);
+                LoadBan();
+            }
+        }
+
+        private void TsmiDanhMucHoaDon_Click(object sender, EventArgs e)
+        {
+            if (dgvBan.SelectedRows.Count > 0)
+            {
+                int id = Convert.ToInt32(dgvBan.SelectedRows[0].Cells[0].Value);
+                // Hiển thị form danh mục hóa đơn cho bàn này
+                BillsForm billsForm = new BillsForm(id);
+                billsForm.ShowDialog();
+            }
+        }
+
+        private void TsmiNhatKyHoaDon_Click(object sender, EventArgs e)
+        {
+            if (dgvBan.SelectedRows.Count > 0)
+            {
+                int id = Convert.ToInt32(dgvBan.SelectedRows[0].Cells[0].Value);
+                // Hiển thị form nhật ký hóa đơn cho bàn này
+                BillDetailsForm logForm = new BillDetailsForm(id);
+                logForm.ShowDialog();
+            }
+        }
+
+        // Thêm bàn mới
+        public void ThemBan(string name, int status, int capacity)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                SqlCommand cmd = new SqlCommand("Ban_Insert", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Name", name);
+                cmd.Parameters.AddWithValue("@Status", status);
+                cmd.Parameters.AddWithValue("@Capacity", capacity);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+
+        // Cập nhật bàn
+        public void CapNhatBan(int id, string name, int status, int capacity)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                SqlCommand cmd = new SqlCommand("Ban_Update", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ID", id);
+                cmd.Parameters.AddWithValue("@Name", name);
+                cmd.Parameters.AddWithValue("@Status", status);
+                cmd.Parameters.AddWithValue("@Capacity", capacity);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+
+        // Xóa bàn
+        public void XoaBan(int id)
+        {
+            using (SqlConnection connection = new SqlConnection(conn))
+            {
+                SqlCommand cmd = new SqlCommand("Ban_Delete", connection);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@ID", id);
+                connection.Open();
+                cmd.ExecuteNonQuery();
+                connection.Close();
+            }
+        }
+    }
+}
